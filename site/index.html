@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Partner Earnings · Curly Girl Accessories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="logo">CGA</div><div class="brand">Curly Girl Accessories<small>Partner program</small></div></header>
+
+  <section id="login">
+    <h1>Your partner earnings</h1>
+    <p class="mut">Enter your code and the PIN we sent you to see the orders placed with your code.</p>
+    <form class="login card" id="f">
+      <label>Your code<input id="code" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. lana10" required></label>
+      <label>PIN<input id="pin" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="8 characters" required></label>
+      <p class="err" id="err"></p>
+      <button class="primary" id="go">See my earnings</button>
+    </form>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="row">
+      <div><h1 id="hi"></h1><p class="mut" id="sub"></p></div>
+      <button id="out">Sign out</button>
+    </div>
+    <div class="big" id="stats"></div>
+    <div class="card">
+      <h2>Orders with your code</h2>
+      <div class="scroll"><table><thead><tr><th>Order</th><th>Date</th><th class="n hide-s">Order amount</th><th class="n">Your share</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:14px" id="paybox" hidden>
+      <h2>Payments to you</h2>
+      <div class="scroll"><table><thead><tr><th>Date</th><th class="n">Amount</th><th>Note</th></tr></thead><tbody id="pays"></tbody></table></div>
+    </div>
+    <p class="foot"><b>Earned</b> = order paid by the customer. <b>Pending</b> = placed, waiting for delivery and payment. Cancelled or returned orders don't count. Updated every hour; last update <span id="upd"></span>.</p>
+  </section>
+</div>
+<script src="app.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+if (q.get('c')) $('code').value = q.get('c');
+
+async function signIn(code, pin, quiet) {
+  const idx = await CGA.get('data/index.json');
+  const file = idx.files[code.trim().toLowerCase()];
+  if (!file) throw new Error('code');
+  const box = await CGA.get('data/a/' + file + '.json');
+  const d = await CGA.open(box, pin.trim().toUpperCase());
+  CGA.save('cga.p', JSON.stringify([code, pin]));
+  show(d);
+}
+
+function show(d) {
+  const cur = d.currency;
+  $('login').hidden = true; $('dash').hidden = false;
+  $('hi').textContent = 'Hi ' + d.name;
+  $('sub').innerHTML = `Code <code class="k">${CGA.esc(d.code)}</code> · ${Math.round(d.rate * 100)}% of every order · counting from ${CGA.day(d.start)}`;
+  $('stats').innerHTML = [
+    ['hero', CGA.money(d.balance, cur), 'To be paid to you'],
+    ['', CGA.money(d.confirmed, cur), 'Earned'],
+    ['', CGA.money(d.pending, cur), 'Pending'],
+    ['', d.orders, 'Orders'],
+  ].map(([c, v, l]) => `<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('rows').innerHTML = d.list.length ? d.list.map(o => `<tr><td>${CGA.esc(o.order)}</td><td>${CGA.day(o.date)}</td><td class="n hide-s">${CGA.money(o.subtotal, cur)}</td><td class="n"><b>${CGA.money(o.commission, cur)}</b></td><td><span class="pill ${o.status}">${CGA.label[o.status]}</span></td></tr>`).join('')
+    : `<tr><td colspan="5" class="empty">No orders with your code yet. Share <b>${CGA.esc(d.code)}</b> with your followers: they get 10% off.</td></tr>`;
+  $('paybox').hidden = !d.payouts.length;
+  $('pays').innerHTML = d.payouts.map(p => `<tr><td>${CGA.esc(p.date)}</td><td class="n">${CGA.money(p.amount, cur)}</td><td>${CGA.esc(p.note)}</td></tr>`).join('');
+  $('upd').textContent = CGA.ago(d.updated);
+}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('go').disabled = true; $('err').textContent = '';
+  try { await signIn($('code').value, $('pin').value); }
+  catch (er) { $('err').textContent = er.message === 'code' ? "We couldn't find that code." : 'Code or PIN is not right.'; }
+  $('go').disabled = false;
+});
+$('out').addEventListener('click', () => { CGA.save('cga.p', null); location.href = location.pathname; });
+
+const saved = CGA.load('cga.p');
+if (saved) { try { const [c, p] = JSON.parse(saved); signIn(c, p).catch(() => CGA.save('cga.p', null)); } catch (e) {} }
+}
+</script>
+</body>
+</html>
