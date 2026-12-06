@@ -24,5 +24,21 @@ window.CGA = (() => {
   const label = { confirmed: 'Earned', pending: 'Pending', cancelled: 'Cancelled' };
   const save = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v) } catch (e) {} };
   const load = k => { try { return sessionStorage.getItem(k) } catch (e) { return null } };
-  return { open, get, money, day, ago, esc, label, save, load };
+  // remembered on this device (installed app stays signed in)
+  const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
+  const recall = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+  // Android app bridge (see android/), falls back to the browser
+  const bridge = window.CGAApp;
+  const inApp = !!bridge;
+  async function copy(text) {
+    if (bridge) { try { bridge.copy(text); return true } catch (e) {} }
+    try { await navigator.clipboard.writeText(text); return true } catch (e) {}
+    try { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok } catch (e) { return false }
+  }
+  function download(name, text, type) {
+    if (bridge) { try { bridge.save(name, text, type); return } catch (e) {} }
+    const u = URL.createObjectURL(new Blob([text], { type })), l = document.createElement('a');
+    l.href = u; l.download = name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  }
+  return { open, get, money, day, ago, esc, label, save, load, keep, recall, copy, download, inApp };
 })();

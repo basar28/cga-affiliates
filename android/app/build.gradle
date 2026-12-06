@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.curlygirlaccessories.partners'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.curlygirlaccessories.partners'
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv('VERSION_CODE') ?: '1') as int
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+    }
+    signingConfigs {
+        release {
+            storeFile file('cga-partners.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'cgapartners'
+            keyAlias 'cga'
+            keyPassword System.getenv('KEYSTORE_PASSWORD') ?: 'cgapartners'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

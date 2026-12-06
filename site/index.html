@@ -2,91 +2,163 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Partner Earnings · Curly Girl Accessories</title>
+<meta name="theme-color" content="#26102E">
+<title>CGA Partners</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CGA Partners">
+<link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top"><div class="logo">CGA</div><div class="brand">Curly Girl Accessories<small>Partner program</small></div></header>
 
-  <section id="login">
-    <h1>Your partner earnings</h1>
-    <p class="mut">Enter your code and the PIN we sent you to see the orders placed with your code.</p>
-    <form class="login card" id="f">
-      <label>Your code<input id="code" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. lana10" required></label>
-      <label>PIN<input id="pin" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="8 characters" required></label>
-      <p class="err" id="err"></p>
-      <button class="primary" id="go">See my earnings</button>
+<section class="gate" id="login">
+  <div class="ghost">Partners</div>
+  <div class="gate-in">
+    <div>
+      <span class="mark">CURLY GIRL<small>ACCESSORIES</small></span>
+      <h1 class="h">Partner<br>dashboard</h1>
+      <p class="lead">Every order made with a partner code, what each partner earned and what is left to pay.</p>
+    </div>
+    <form class="login" id="f">
+      <h2 class="h">Sign in</h2>
+      <label>Dashboard password<input id="pw" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="primary" id="go">Open dashboard</button>
     </form>
-  </section>
+  </div>
+</section>
 
-  <section id="dash" hidden>
-    <div class="row">
-      <div><h1 id="hi"></h1><p class="mut" id="sub"></p></div>
-      <button id="out">Sign out</button>
+<div id="dash" hidden>
+  <header class="bar">
+    <span class="mark">CURLY GIRL<small>ACCESSORIES</small></span>
+    <span class="tag">Partners</span>
+    <span class="sp"></span>
+    <button class="sm" id="out">Sign out</button>
+  </header>
+  <main class="wrap">
+    <div class="head">
+      <div><h1 class="h">All partners</h1><p class="mut" id="sub"></p></div>
+      <div class="tools"><button class="sm" id="refresh">Refresh</button></div>
     </div>
-    <div class="big" id="stats"></div>
+    <div class="stats" id="stats"></div>
     <div class="card">
-      <h2>Orders with your code</h2>
-      <div class="scroll"><table><thead><tr><th>Order</th><th>Date</th><th class="n hide-s">Order amount</th><th class="n">Your share</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="row">
+        <h2 class="sec">Partners</h2>
+        <div class="tools">
+          <input id="q" type="search" placeholder="Search code or name" aria-label="Search">
+          <button class="sm" id="onlyAct" aria-pressed="false">With orders only</button>
+          <button class="sm" id="csv">Export CSV</button>
+        </div>
+      </div>
+      <div class="scroll"><table class="ptable">
+        <thead><tr><th>Code</th><th class="n">Orders</th><th class="n hide-s">Sales</th><th class="n">Earned</th><th class="n hide-s">Pending</th><th class="n hide-s">Paid</th><th class="n">To pay</th><th>PIN</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
     </div>
-    <div class="card" style="margin-top:14px" id="paybox" hidden>
-      <h2>Payments to you</h2>
-      <div class="scroll"><table><thead><tr><th>Date</th><th class="n">Amount</th><th>Note</th></tr></thead><tbody id="pays"></tbody></table></div>
+
+    <div class="help">
+      <div class="card">
+        <h2 class="sec">Add a partner</h2>
+        <p class="mut">Create her discount code in Shopify ending in <b>10</b> (for example <span class="inl">MAYA10</span>). Within the hour she shows up here marked <span class="pill new">new</span> with her PIN. Then tap <b>Copy invite</b> and send it on WhatsApp.</p>
+        <a class="btn sm" href="https://admin.shopify.com/store/nayefshaarocurly/discounts" target="_blank" rel="noopener">Open Shopify discounts</a>
+      </div>
+      <div class="card">
+        <h2 class="sec">Record a payment</h2>
+        <p class="mut">When you pay a partner, add a line to <b>payouts.csv</b>, like <span class="inl">lana10,2026-12-31,25.50,Cash</span>. It shows here a few minutes after you save.</p>
+        <a class="btn sm" href="https://github.com/basar28/cga-affiliates/edit/main/payouts.csv" target="_blank" rel="noopener">Open payouts.csv</a>
+      </div>
+      <div class="card app-cta" id="appbox">
+        <h2 class="sec">Get the app</h2>
+        <p>Install the dashboard on your phone or computer. No address bar, opens like any other app.</p>
+        <div class="tools">
+          <button class="sm lime" id="install" hidden>Install app</button>
+          <a class="btn sm" href="https://github.com/basar28/cga-affiliates/releases/latest/download/cga-partners.apk">Android APK</a>
+        </div>
+      </div>
     </div>
-    <p class="foot"><b>Earned</b> = order paid by the customer. <b>Pending</b> = placed, waiting for delivery and payment. Cancelled or returned orders don't count. Updated every hour; last update <span id="upd"></span>.</p>
-  </section>
+    <p class="foot">Updated every hour; last update <span id="upd"></span>. Earned = paid orders. Pending = placed, not paid yet. Cancelled and refunded orders are left out.</p>
+  </main>
 </div>
+
 <script src="app.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const q = new URLSearchParams(location.search);
-if (q.get('c')) $('code').value = q.get('c');
+let D = null, only = false, PW = null;
 
-async function signIn(code, pin, quiet) {
-  const idx = await CGA.get('data/index.json');
-  const file = idx.files[code.trim().toLowerCase()];
-  if (!file) throw new Error('code');
-  const box = await CGA.get('data/a/' + file + '.json');
-  const d = await CGA.open(box, pin.trim().toUpperCase());
-  CGA.save('cga.p', JSON.stringify([code, pin]));
-  show(d);
-}
-
-function show(d) {
-  const cur = d.currency;
+async function signIn(pw) {
+  const box = await CGA.get('data/admin.json');
+  D = await CGA.open(box, pw);
+  PW = pw; CGA.keep('cga.a', pw);
   $('login').hidden = true; $('dash').hidden = false;
-  $('hi').textContent = 'Hi ' + d.name;
-  $('sub').innerHTML = `Code <code class="k">${CGA.esc(d.code)}</code> · ${Math.round(d.rate * 100)}% of every order · counting from ${CGA.day(d.start)}`;
-  $('stats').innerHTML = [
-    ['hero', CGA.money(d.balance, cur), 'To be paid to you'],
-    ['', CGA.money(d.confirmed, cur), 'Earned'],
-    ['', CGA.money(d.pending, cur), 'Pending'],
-    ['', d.orders, 'Orders'],
-  ].map(([c, v, l]) => `<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('rows').innerHTML = d.list.length ? d.list.map(o => `<tr><td>${CGA.esc(o.order)}</td><td>${CGA.day(o.date)}</td><td class="n hide-s">${CGA.money(o.subtotal, cur)}</td><td class="n"><b>${CGA.money(o.commission, cur)}</b></td><td><span class="pill ${o.status}">${CGA.label[o.status]}</span></td></tr>`).join('')
-    : `<tr><td colspan="5" class="empty">No orders with your code yet. Share <b>${CGA.esc(d.code)}</b> with your followers: they get 10% off.</td></tr>`;
-  $('paybox').hidden = !d.payouts.length;
-  $('pays').innerHTML = d.payouts.map(p => `<tr><td>${CGA.esc(p.date)}</td><td class="n">${CGA.money(p.amount, cur)}</td><td>${CGA.esc(p.note)}</td></tr>`).join('');
-  $('upd').textContent = CGA.ago(d.updated);
+  render();
 }
 
+function msg(a) {
+  return `Hi ${a.name}! Your Curly Girl Accessories partner space is ready. Open this link, enter your PIN once and choose your own password:\n${a.link}\nYour PIN: ${a.pin}\nAfter that, just sign in with your code ${a.code.toUpperCase()} and your password to see every order made with your code and what you've earned.`;
+}
+
+function render() {
+  const cur = D.currency, A = D.affiliates;
+  const sum = k => A.reduce((s, a) => s + a[k], 0);
+  $('sub').textContent = `${A.length} partners · counting from ${CGA.day(D.start)}`;
+  $('stats').innerHTML = [
+    ['hero', CGA.money(sum('balance'), cur), 'To pay partners'],
+    ['ban', CGA.money(sum('sales'), cur), 'Sales from codes'],
+    ['', CGA.money(sum('confirmed'), cur), 'Earned'],
+    ['', CGA.money(sum('pending'), cur), 'Pending'],
+    ['leaf', sum('orders'), 'Orders'],
+  ].map(([c, v, l]) => `<div class="stat ${c}"><span>${l}</span><b>${v}</b></div>`).join('');
+  const q = $('q').value.trim().toLowerCase();
+  const list = A.filter(a => (!q || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)) && (!only || a.orders))
+    .sort((x, y) => (y.auto - x.auto) || y.balance - x.balance || y.orders - x.orders || x.code.localeCompare(y.code));
+  $('rows').innerHTML = list.length ? list.map(a => `<tr>
+    <td class="c"><span class="code">${CGA.esc(a.code)}</span>${a.active ? '' : ' <span class="pill cancelled">expired</span>'}${a.auto ? ' <span class="pill new">new</span>' : ''}<div class="mut" style="font-size:13px;margin-top:3px">${CGA.esc(a.name)} · ${Math.round(a.rate * 100)}%</div></td>
+    <td class="n" data-l="Orders">${a.orders}</td><td class="n hide-s" data-l="Sales">${CGA.money(a.sales, cur)}</td><td class="n" data-l="Earned">${CGA.money(a.confirmed, cur)}</td>
+    <td class="n hide-s" data-l="Pending">${CGA.money(a.pending, cur)}</td><td class="n hide-s" data-l="Paid">${CGA.money(a.paid, cur)}</td>
+    <td class="n" data-l="To pay"><b>${CGA.money(a.balance, cur)}</b></td>
+    <td class="pin" data-l="PIN">${CGA.esc(a.pin)}</td>
+    <td class="act"><button class="sm" data-c="${CGA.esc(a.code)}">Copy invite</button></td></tr>`).join('')
+    : '<tr><td colspan="9" class="empty">No partners match.</td></tr>';
+  $('upd').textContent = CGA.ago(D.updated);
+}
+
+$('rows').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const a = D.affiliates.find(x => x.code === b.dataset.c);
+  b.textContent = (await CGA.copy(msg(a))) ? 'Copied' : 'Copy failed';
+  setTimeout(() => b.textContent = 'Copy invite', 1500);
+});
+$('q').addEventListener('input', render);
+$('onlyAct').addEventListener('click', e => { only = !only; e.currentTarget.setAttribute('aria-pressed', only); render(); });
+$('refresh').addEventListener('click', async e => { e.currentTarget.disabled = true; try { await signIn(PW); } catch (er) {} e.currentTarget.disabled = false; });
+$('csv').addEventListener('click', () => {
+  const head = ['code', 'name', 'rate', 'orders', 'sales', 'earned', 'pending', 'paid', 'to_pay', 'pin', 'link'];
+  const lines = D.affiliates.map(a => [a.code, a.name, a.rate, a.orders, a.sales, a.confirmed, a.pending, a.paid, a.balance, a.pin, a.link].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+  CGA.download(`cga-partners-${new Date().toLocaleDateString('en-CA')}.csv`, head.join(',') + '\n' + lines.join('\n'), 'text/csv');
+});
 $('f').addEventListener('submit', async e => {
-  e.preventDefault();
-  $('go').disabled = true; $('err').textContent = '';
-  try { await signIn($('code').value, $('pin').value); }
-  catch (er) { $('err').textContent = er.message === 'code' ? "We couldn't find that code." : 'Code or PIN is not right.'; }
+  e.preventDefault(); $('go').disabled = true; $('err').textContent = '';
+  try { await signIn($('pw').value); } catch (er) { $('err').textContent = er.message === 'not found' ? 'Could not load the data. Check your connection.' : 'Wrong password.'; }
   $('go').disabled = false;
 });
-$('out').addEventListener('click', () => { CGA.save('cga.p', null); location.href = location.pathname; });
+$('out').addEventListener('click', () => { CGA.keep('cga.a', null); location.reload(); });
 
-const saved = CGA.load('cga.p');
-if (saved) { try { const [c, p] = JSON.parse(saved); signIn(c, p).catch(() => CGA.save('cga.p', null)); } catch (e) {} }
+// install as an app
+let ask = null;
+if (CGA.inApp || matchMedia('(display-mode: standalone)').matches) $('appbox').hidden = true;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; });
+$('install').addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('install').hidden = true; });
+if ('serviceWorker' in navigator && !CGA.inApp) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+const s = CGA.recall('cga.a'); if (s) signIn(s).catch(() => CGA.keep('cga.a', null));
 }
 </script>
 </body>
