@@ -25,8 +25,8 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
-    // Loads the hosted dashboard. GitHub forwards this to the custom domain once it is set.
-    static final String HOME = "https://basar28.github.io/cga-affiliates/";
+    // Loads the hosted dashboard (Cloudflare Pages in front of GitHub Pages).
+    static final String HOME = "https://cga-partners.pages.dev/";
     WebView web;
 
     @Override
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 String host = u.getHost() == null ? "" : u.getHost();
-                boolean ours = host.equals("basar28.github.io") || host.endsWith("curlygirlaccessories.com") && host.startsWith("partners.");
+                boolean ours = host.equals("cga-partners.pages.dev") || host.equals("basar28.github.io");
                 if (ours) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
                 return true;

@@ -37,6 +37,7 @@ The Shopify app needs the `read_orders` and `read_discounts` scopes. Automatic a
 `worker/worker.js` runs on Cloudflare's free plan as `cga-partners` (https://cga-partners.nayefalturjuman.workers.dev) with a KV namespace bound as `PARTNERS`. It stores each partner's password (hashed) and hands the browser her PIN after a correct sign-in. To change it: Cloudflare dashboard → Workers → cga-partners → Edit code, paste the file, Deploy. The Shopify section `sections/cga-partners.liquid` has theme settings for the server URL and the data folder.
 
 ## App
+Main address: **https://cga-partners.pages.dev** (Cloudflare Pages project `cga-partners`, `cloudflare/` folder, which serves this GitHub Pages site).
 - Web app: open the dashboard in Chrome and tap *Install app* (or browser menu → Install / Add to home screen).
 - Android: https://github.com/basar28/cga-affiliates/releases/latest/download/cga-partners.apk (built by `.github/workflows/apk.yml` from `android/`).
 - The old backup partner page (code + PIN) is now `partner.html`.
