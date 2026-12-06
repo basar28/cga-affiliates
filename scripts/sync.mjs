@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { webcrypto as crypto } from 'node:crypto';
 
 const cfg = JSON.parse(await readFile('config.json', 'utf8'));
-const affiliates = JSON.parse(await readFile('affiliates.json', 'utf8'));
+let affiliates = JSON.parse(await readFile('affiliates.json', 'utf8'));
 const payouts = parseCsv(await readFile('payouts.csv', 'utf8'));
 
 const env = process.env;
@@ -67,6 +67,42 @@ async function fetchOrders(token) {
   return out;
 }
 
+// New Shopify codes ending in the pattern (default "10") join automatically.
+// affiliates.json still wins for anyone listed there (name, rate, active).
+const DISCOUNTS = `query($after:String){discountNodes(first:100,after:$after){
+  pageInfo{hasNextPage endCursor}
+  nodes{discount{__typename
+    ... on DiscountCodeBasic{status codes(first:20){nodes{code}}}
+    ... on DiscountCodeBxgy{status codes(first:20){nodes{code}}}
+    ... on DiscountCodeFreeShipping{status codes(first:20){nodes{code}}}
+    ... on DiscountCodeApp{status codes(first:20){nodes{code}}}}}}}`;
+
+async function autoAdd(token) {
+  const re = new RegExp(cfg.autoAddPattern || '10$', 'i');
+  const have = new Set(affiliates.map(a => a.code.toLowerCase()));
+  const found = new Map();
+  let after = null;
+  do {
+    const d = await gql(token, DISCOUNTS, { after });
+    for (const n of d.discountNodes.nodes) {
+      const dc = n.discount;
+      for (const c of dc?.codes?.nodes || []) {
+        const code = c.code.trim().toLowerCase();
+        if (!re.test(code) || have.has(code)) continue;
+        const active = dc.status === 'ACTIVE' || dc.status === 'SCHEDULED';
+        found.set(code, (found.get(code) || false) || active);
+      }
+    }
+    after = d.discountNodes.pageInfo.hasNextPage ? d.discountNodes.pageInfo.endCursor : null;
+  } while (after);
+  const added = [...found].map(([code, active]) => {
+    const base = code.replace(/\d+$/, '') || code;
+    return { code, name: base.charAt(0).toUpperCase() + base.slice(1), rate: cfg.defaultRate ?? 0.1, active, auto: true };
+  });
+  affiliates = affiliates.concat(added);
+  console.log(`Auto-added ${added.length} new code(s) from Shopify${added.length ? ': ' + added.map(a => a.code).join(', ') : ''}`);
+}
+
 // ---------- commission rules ----------
 // confirmed: paid (cash on delivery orders are marked paid once collected)
 // pending:   placed but not paid yet
@@ -110,7 +146,7 @@ function build(orders) {
     const paid = r2(paidList.reduce((s, p) => s + p.amount, 0));
     const sales = r2(list.filter(x => x.status === 'confirmed').reduce((s, x) => s + x.subtotal, 0));
     return {
-      code: a.code, name: a.name, rate: a.rate ?? 0.1, active: a.active !== false,
+      code: a.code, name: a.name, rate: a.rate ?? 0.1, active: a.active !== false, auto: !!a.auto,
       orders: list.filter(x => x.status !== 'cancelled').length,
       sales, confirmed, pending, paid, balance: r2(confirmed - paid),
       list, payouts: paidList,
@@ -166,6 +202,10 @@ function parseCsv(text) {
 
 // ---------- main ----------
 const token = await getToken();
+if (cfg.autoAdd !== false) {
+  try { await autoAdd(token); }
+  catch (e) { console.warn('Could not read Shopify discount codes (does the app have read_discounts?):', String(e.message || e).slice(0, 300)); }
+}
 const orders = await fetchOrders(token);
 const data = build(orders);
 const updated = new Date().toISOString();

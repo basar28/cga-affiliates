@@ -5,5 +5,8 @@
   "currency": "USD",
   "storeName": "Curly Girl Accessories",
   "siteUrl": "https://basar28.github.io/cga-affiliates/",
-  "partnerUrl": "https://curlygirlaccessories.com/pages/affiliates"
+  "partnerUrl": "https://curlygirlaccessories.com/pages/affiliates",
+  "autoAdd": true,
+  "autoAddPattern": "10$",
+  "defaultRate": 0.1
 }

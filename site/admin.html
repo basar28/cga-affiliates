@@ -85,7 +85,7 @@ function render() {
   const list = A.filter(a => (!q || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)) && (!only || a.orders))
     .sort((x, y) => y.balance - x.balance || y.orders - x.orders || x.code.localeCompare(y.code));
   $('rows').innerHTML = list.length ? list.map(a => `<tr>
-    <td><code class="k">${CGA.esc(a.code)}</code>${a.active ? '' : ' <span class="pill cancelled">expired</span>'}<div class="mut" style="font-size:13px">${CGA.esc(a.name)} · ${Math.round(a.rate * 100)}%</div></td>
+    <td><code class="k">${CGA.esc(a.code)}</code>${a.active ? '' : ' <span class="pill cancelled">expired</span>'}${a.auto ? ' <span class="pill pending">new</span>' : ''}<div class="mut" style="font-size:13px">${CGA.esc(a.name)} · ${Math.round(a.rate * 100)}%</div></td>
     <td class="n">${a.orders}</td><td class="n hide-s">${CGA.money(a.sales, cur)}</td><td class="n">${CGA.money(a.confirmed, cur)}</td>
     <td class="n hide-s">${CGA.money(a.pending, cur)}</td><td class="n hide-s">${CGA.money(a.paid, cur)}</td>
     <td class="n"><b>${CGA.money(a.balance, cur)}</b></td>

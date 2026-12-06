@@ -17,7 +17,8 @@ All numbers are encrypted before they are published (AES-256, each partner with 
 | Task | How |
 |---|---|
 | Record a payment | Add a line to `payouts.csv`: `code,date,amount,note` |
-| Add / remove a partner, change % | Edit `affiliates.json` |
+| Add a partner | Just create her discount code in Shopify ending in 10 (e.g. `maya10`). Within the hour she appears on the admin page, marked *new*, at 10%. |
+| Change a name or %, or stop counting someone | Add/edit her line in `affiliates.json` (it overrides the automatic values) |
 | Refresh now | Actions tab → *Update affiliate dashboard* → *Run workflow* |
 
 ## Secrets (Settings → Secrets and variables → Actions)
@@ -30,7 +31,7 @@ All numbers are encrypted before they are published (AES-256, each partner with 
 
 Optional: `SHOPIFY_ADMIN_TOKEN` (a `shpat_…` Admin API token) can be used instead of the client ID/secret.
 
-The Shopify app only needs the `read_orders` scope.
+The Shopify app needs the `read_orders` and `read_discounts` scopes. Automatic adding is set in `config.json` (`autoAdd`, `autoAddPattern`, `defaultRate`).
 
 ## Sign-in server (Cloudflare Worker)
 `worker/worker.js` runs on Cloudflare's free plan as `cga-partners` (https://cga-partners.nayefalturjuman.workers.dev) with a KV namespace bound as `PARTNERS`. It stores each partner's password (hashed) and hands the browser her PIN after a correct sign-in. To change it: Cloudflare dashboard → Workers → cga-partners → Edit code, paste the file, Deploy. The Shopify section `sections/cga-partners.liquid` has theme settings for the server URL and the data folder.
