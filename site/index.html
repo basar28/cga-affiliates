@@ -83,7 +83,7 @@
         </div>
       </div>
     </div>
-    <p class="foot">Updated every hour; last update <span id="upd"></span>. Earned = paid orders. Pending = placed, not paid yet. Cancelled and refunded orders are left out.</p>
+    <p class="foot">Numbers: <span id="upd"></span>. Tap Refresh for the latest. Earned = paid orders. Pending = placed, not paid yet. Cancelled and refunded orders are left out.</p>
   </main>
 </div>
 
@@ -94,8 +94,11 @@ const $ = id => document.getElementById(id);
 let D = null, only = false, PW = null;
 
 async function signIn(pw) {
-  const box = await CGA.get('data/admin.json');
-  D = await CGA.open(box, pw);
+  try { D = await CGA.api('admin', { password: pw }); }
+  catch (e) {
+    if (e.status === 401 || e.status === 429) throw new Error(e.message);
+    D = await CGA.open(await CGA.get('data/admin.json'), pw);   // backup: hourly copy
+  }
   PW = pw; CGA.keep('cga.a', pw);
   $('login').hidden = true; $('dash').hidden = false;
   render();
@@ -127,7 +130,7 @@ function render() {
     <td class="pin" data-l="PIN">${CGA.esc(a.pin)}</td>
     <td class="act"><button class="sm" data-c="${CGA.esc(a.code)}">Copy invite</button></td></tr>`).join('')
     : '<tr><td colspan="9" class="empty">No partners match.</td></tr>';
-  $('upd').textContent = CGA.ago(D.updated);
+  $('upd').textContent = D.live ? 'live from Shopify, ' + new Date(D.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : CGA.ago(D.updated);
 }
 
 $('rows').addEventListener('click', async e => {
@@ -146,7 +149,7 @@ $('csv').addEventListener('click', () => {
 });
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); $('go').disabled = true; $('err').textContent = '';
-  try { await signIn($('pw').value); } catch (er) { $('err').textContent = er.message === 'not found' ? 'Could not load the data. Check your connection.' : 'Wrong password.'; }
+  try { await signIn($('pw').value); } catch (er) { $('err').textContent = er.message === 'not found' ? 'Could not load the data. Check your connection.' : /Too many/.test(er.message) ? er.message : 'Wrong password.'; }
   $('go').disabled = false;
 });
 $('out').addEventListener('click', () => { CGA.keep('cga.a', null); location.reload(); });
@@ -158,6 +161,8 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('i
 $('install').addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('install').hidden = true; });
 if ('serviceWorker' in navigator && !CGA.inApp) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+document.addEventListener('visibilitychange', () => { if (!document.hidden && PW && !$('dash').hidden) signIn(PW).catch(() => {}); });
+setInterval(() => { if (!document.hidden && PW) signIn(PW).catch(() => {}); }, 60000);
 const s = CGA.recall('cga.a'); if (s) signIn(s).catch(() => CGA.keep('cga.a', null));
 }
 </script>

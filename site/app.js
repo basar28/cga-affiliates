@@ -40,5 +40,13 @@ window.CGA = (() => {
     const u = URL.createObjectURL(new Blob([text], { type })), l = document.createElement('a');
     l.href = u; l.download = name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
   }
-  return { open, get, money, day, ago, esc, label, save, load, keep, recall, copy, download, inApp };
+  // Live API (Cloudflare Pages). Same origin on cga-partners.pages.dev, absolute elsewhere.
+  const API = location.hostname.endsWith('cga-partners.pages.dev') ? '/api/' : 'https://cga-partners.pages.dev/api/';
+  async function api(path, body) {
+    const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || 'Something went wrong.'); e.status = r.status; e.setup = j.setup; throw e; }
+    return j;
+  }
+  return { open, get, money, day, ago, esc, label, save, load, keep, recall, copy, download, inApp, api };
 })();

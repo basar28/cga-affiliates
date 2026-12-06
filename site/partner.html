@@ -48,7 +48,7 @@
       <h2 class="sec" style="margin-bottom:12px">Payments to you</h2>
       <div class="scroll"><table><thead><tr><th>Date</th><th class="n">Amount</th><th>Note</th></tr></thead><tbody id="pays"></tbody></table></div>
     </div>
-    <p class="foot"><b>Earned</b> = order paid by the customer. <b>Pending</b> = placed, waiting for delivery and payment. Cancelled or returned orders don't count. Updated every hour; last update <span id="upd"></span>.</p>
+    <p class="foot"><b>Earned</b> = order paid by the customer. <b>Pending</b> = placed, waiting for delivery and payment. Cancelled or returned orders don't count. Updated <span id="upd"></span>.</p>
   </main>
 </div>
 <script src="app.js"></script>
@@ -59,11 +59,15 @@ const q = new URLSearchParams(location.search);
 if (q.get('c')) $('code').value = q.get('c');
 
 async function signIn(code, pin, quiet) {
-  const idx = await CGA.get('data/index.json');
-  const file = idx.files[code.trim().toLowerCase()];
-  if (!file) throw new Error('code');
-  const box = await CGA.get('data/a/' + file + '.json');
-  const d = await CGA.open(box, pin.trim().toUpperCase());
+  let d;
+  try { d = (await CGA.api('data', { code, pin })).data; }
+  catch (e) {
+    if (e.status === 401 || e.status === 404 || e.status === 429) throw new Error(e.status === 404 ? 'code' : 'pin');
+    const idx = await CGA.get('data/index.json');           // backup: hourly copy
+    const file = idx.files[code.trim().toLowerCase()];
+    if (!file) throw new Error('code');
+    d = await CGA.open(await CGA.get('data/a/' + file + '.json'), pin.trim().toUpperCase());
+  }
   CGA.save('cga.p', JSON.stringify([code, pin]));
   show(d);
 }
@@ -83,7 +87,7 @@ function show(d) {
     : `<tr><td colspan="5" class="empty">No orders with your code yet. Share <b>${CGA.esc(d.code)}</b> with your followers: they get 10% off.</td></tr>`;
   $('paybox').hidden = !d.payouts.length;
   $('pays').innerHTML = d.payouts.map(p => `<tr><td>${CGA.esc(p.date)}</td><td class="n">${CGA.money(p.amount, cur)}</td><td>${CGA.esc(p.note)}</td></tr>`).join('');
-  $('upd').textContent = CGA.ago(d.updated);
+  $('upd').textContent = d.live ? 'live from Shopify' : CGA.ago(d.updated);
 }
 
 $('f').addEventListener('submit', async e => {
