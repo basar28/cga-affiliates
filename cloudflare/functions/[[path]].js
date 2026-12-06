@@ -5,7 +5,7 @@ export async function onRequest({ request }) {
   const url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
   const target = ORIGIN + (url.pathname === '/' ? '/' : url.pathname) + url.search;
-  const fresh = url.pathname.startsWith('/data/') || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('sw.js');
+  const fresh = !/\.(png|woff2)$/.test(url.pathname);   // only icons and the font are cached long
   const r = await fetch(target, { headers: { 'User-Agent': 'cga-partners-pages' }, cf: fresh ? { cacheTtl: 0, cacheEverything: false } : { cacheTtl: 3600, cacheEverything: true }, redirect: 'manual' });
   // GitHub sends folder URLs to the trailing-slash version on its own domain; keep visitors here.
   if (r.status >= 300 && r.status < 400) {
