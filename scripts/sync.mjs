@@ -182,7 +182,7 @@ for (const a of data) {
   verify[a.code.toLowerCase()] = await verifier(pin);
   await writeFile(`_site/data/a/${id}.json`, JSON.stringify(await seal({ ...a, updated, start: cfg.start, currency: cfg.currency }, pin, 150000)));
   a.pin = pin;
-  a.link = `${cfg.siteUrl}?c=${encodeURIComponent(a.code)}`;
+  a.link = `${cfg.partnerUrl || cfg.siteUrl}?c=${encodeURIComponent(a.code)}#login`;
 }
 // public: code -> file name only (no numbers)
 await writeFile('_site/data/index.json', JSON.stringify({ updated, files: index, verify }));

@@ -2,7 +2,8 @@
 
 Free affiliate/partner tracker for Curly Girl Accessories. Every partner has a Shopify discount code (e.g. `lana10`). Once an hour a GitHub Action reads new Shopify orders, works out each partner's commission and publishes two pages on GitHub Pages:
 
-- **Partner page** – `https://basar28.github.io/cga-affiliates/` – each partner signs in with their code + PIN and sees only their own orders and earnings.
+- **Partner sign-in (main)** – `https://curlygirlaccessories.com/pages/affiliates#login` – each partner uses her code as username and her own password. The first time (or after forgetting it) she creates the password with the PIN from her invite.
+- **Backup partner page** – `https://basar28.github.io/cga-affiliates/` – code + PIN only.
 - **Admin page** – `https://basar28.github.io/cga-affiliates/admin.html` – you sign in with your admin password and see everyone, their PINs, invite messages, and what you owe.
 
 All numbers are encrypted before they are published (AES-256, each partner with their own PIN, the admin view with your password), so the public site shows nothing without the right PIN or password.
@@ -30,3 +31,6 @@ All numbers are encrypted before they are published (AES-256, each partner with 
 Optional: `SHOPIFY_ADMIN_TOKEN` (a `shpat_…` Admin API token) can be used instead of the client ID/secret.
 
 The Shopify app only needs the `read_orders` scope.
+
+## Sign-in server (Cloudflare Worker)
+`worker/worker.js` runs on Cloudflare's free plan as `cga-partners` (https://cga-partners.nayefalturjuman.workers.dev) with a KV namespace bound as `PARTNERS`. It stores each partner's password (hashed) and hands the browser her PIN after a correct sign-in. To change it: Cloudflare dashboard → Workers → cga-partners → Edit code, paste the file, Deploy. The Shopify section `sections/cga-partners.liquid` has theme settings for the server URL and the data folder.

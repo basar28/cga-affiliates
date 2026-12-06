@@ -1,8 +1,9 @@
 {
- "shop": "etx3kn-w0.myshopify.com",
- "apiVersion": "2026-10",
- "start": "2026-12-06T17:34:00Z",
- "currency": "USD",
- "storeName": "Curly Girl Accessories",
- "siteUrl": "https://basar28.github.io/cga-affiliates/"
+  "shop": "etx3kn-w0.myshopify.com",
+  "apiVersion": "2026-10",
+  "start": "2026-12-06T17:34:00Z",
+  "currency": "USD",
+  "storeName": "Curly Girl Accessories",
+  "siteUrl": "https://basar28.github.io/cga-affiliates/",
+  "partnerUrl": "https://curlygirlaccessories.com/pages/affiliates"
 }
