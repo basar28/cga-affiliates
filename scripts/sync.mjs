@@ -9,6 +9,8 @@ const affiliates = JSON.parse(await readFile('affiliates.json', 'utf8'));
 const payouts = parseCsv(await readFile('payouts.csv', 'utf8'));
 
 const env = process.env;
+// PINs are derived from PIN_SECRET; if it isn't set, the Shopify client secret is used instead.
+env.PIN_SECRET ||= env.SHOPIFY_CLIENT_SECRET;
 for (const k of ['ADMIN_PASSWORD', 'PIN_SECRET']) {
   if (!env[k]) throw new Error(`Missing GitHub secret ${k}`);
 }

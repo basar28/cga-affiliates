@@ -25,7 +25,7 @@ All numbers are encrypted before they are published (AES-256, each partner with 
 | `SHOPIFY_CLIENT_ID` | Client ID of the custom app from the Shopify Dev Dashboard |
 | `SHOPIFY_CLIENT_SECRET` | Its client secret |
 | `ADMIN_PASSWORD` | Password for admin.html (choose your own) |
-| `PIN_SECRET` | Any long random phrase; partner PINs are made from it. Changing it changes every PIN. |
+| `PIN_SECRET` | Optional. Partner PINs are made from it (falls back to the Shopify client secret). Changing it changes every PIN. |
 
 Optional: `SHOPIFY_ADMIN_TOKEN` (a `shpat_…` Admin API token) can be used instead of the client ID/secret.
 
