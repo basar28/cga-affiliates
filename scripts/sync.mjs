@@ -145,6 +145,14 @@ async function seal(obj, password, iterations = 250000) {
   return { v: 1, iterations, salt: b64(salt), iv: b64(iv), data: b64(ct) };
 }
 
+// Lets the sign-in server check a PIN without knowing it (PBKDF2, 10k rounds).
+async function verifier(pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const h = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 10000, hash: 'SHA-256' }, base, 256);
+  return { s: b64(salt), h: b64(h) };
+}
+
 function parseCsv(text) {
   const [head, ...lines] = text.trim().split(/\r?\n/);
   const keys = head.split(',').map(s => s.trim());
@@ -166,17 +174,18 @@ await rm('_site', { recursive: true, force: true });
 await cp('site', '_site', { recursive: true });
 await mkdir('_site/data/a', { recursive: true });
 
-const index = {};
+const index = {}, verify = {};
 for (const a of data) {
   const id = await fileId(a.code);
   index[a.code.toLowerCase()] = id;
   const pin = await pinFor(a.code);
+  verify[a.code.toLowerCase()] = await verifier(pin);
   await writeFile(`_site/data/a/${id}.json`, JSON.stringify(await seal({ ...a, updated, start: cfg.start, currency: cfg.currency }, pin, 150000)));
   a.pin = pin;
   a.link = `${cfg.siteUrl}?c=${encodeURIComponent(a.code)}`;
 }
 // public: code -> file name only (no numbers)
-await writeFile('_site/data/index.json', JSON.stringify({ updated, files: index }));
+await writeFile('_site/data/index.json', JSON.stringify({ updated, files: index, verify }));
 await writeFile('_site/data/admin.json', JSON.stringify(await seal({ updated, start: cfg.start, currency: cfg.currency, affiliates: data }, env.ADMIN_PASSWORD)));
 
 const tot = data.reduce((s, a) => s + a.confirmed, 0);
