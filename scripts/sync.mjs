@@ -126,6 +126,7 @@ function build(orders) {
       if (!a) continue;
       const sub = Number(o.currentSubtotalPriceSet?.shopMoney?.amount || 0);
       const status = statusOf(o);
+      if (status === 'cancelled') break; // cancelled, voided, fully refunded or test: removed completely
       rows.get(a.code.toLowerCase()).push({
         order: o.name,
         date: o.createdAt,

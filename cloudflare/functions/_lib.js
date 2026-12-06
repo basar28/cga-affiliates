@@ -117,6 +117,7 @@ export function build(list, ords, payouts, cfg) {
   for (const o of ords) for (const c of o.discountCodes || []) {
     const k = String(c).toLowerCase(); if (!by.has(k)) continue;
     const a = list.find(x => x.code === k), sub = Number(o.currentSubtotalPriceSet?.shopMoney?.amount || 0), status = statusOf(o);
+    if (status === 'cancelled') break;   // cancelled, voided, fully refunded or test: removed completely
     by.get(k).push({ order: o.name, date: o.createdAt, subtotal: r2(sub), commission: status === 'cancelled' ? 0 : r2(sub * (a.rate ?? 0.1)), status, delivery: o.displayFulfillmentStatus });
     break;
   }
