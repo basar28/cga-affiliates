@@ -1,18 +1,36 @@
 // Partner sign-in + live data API: /api/login, /api/setup, /api/data, /api/password, /api/admin
-import { partnerData, adminData, pinFor, sameStr, lockPin, unlockPin } from '../_lib.js';
+import { partnerData, adminData, pinFor, sameStr, lockPin, unlockPin, bxgyOffers } from '../_lib.js';
 
 const ALLOW = [/^https:\/\/(?:[a-z0-9-]+\.)?curlygirlaccessories\.com$/, /^https:\/\/[a-z0-9-]+\.myshopify\.com$/, /^https:\/\/basar28\.github\.io$/, /^https:\/\/(?:[a-z0-9-]+\.)?cga-partners\.pages\.dev$/, /^http:\/\/localhost(:\d+)?$/];
 function cors(req) {
   const o = req.headers.get('Origin') || '';
-  return { 'Access-Control-Allow-Origin': ALLOW.some(r => r.test(o)) ? o : 'https://cga-partners.pages.dev', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
+  return { 'Access-Control-Allow-Origin': ALLOW.some(r => r.test(o)) ? o : 'https://cga-partners.pages.dev', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
 }
 const out = (req, body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
 
 async function tooMany(env, key) { return (Number(await env.PARTNERS.get('f:' + key)) || 0) >= 8; }
 async function fail(env, key) { const n = Number(await env.PARTNERS.get('f:' + key)) || 0; await env.PARTNERS.put('f:' + key, String(n + 1), { expirationTtl: 900 }); }
 
+// Public, read-only: active automatic Buy X get Y offers whose gift is 100% free. Cached 60 s at the edge.
+async function gifts(req, env) {
+  const cache = caches.default, key = new Request('https://cga-partners.pages.dev/__gifts_v1');
+  let r = await cache.match(key);
+  if (!r) {
+    try {
+      const offers = await bxgyOffers(env);
+      r = new Response(JSON.stringify({ ok: true, offers, at: Date.now() }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+      await cache.put(key, r.clone());
+    } catch (e) {
+      return out(req, { ok: false, error: String(e.message || e).slice(0, 200) }, 502);
+    }
+  }
+  const h = new Headers(r.headers); Object.entries(cors(req)).forEach(([k, v]) => h.set(k, v)); h.set('Cache-Control', 'public, max-age=60');
+  return new Response(r.body, { status: 200, headers: h });
+}
+
 export async function onRequest({ request: req, env, params }) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
+  if (req.method === 'GET' && (params.route || []).join('/') === 'gifts') return gifts(req, env);
   if (req.method !== 'POST') return out(req, { ok: true, service: 'CGA partners live' });
   if (!env.SHOPIFY_CLIENT_SECRET || !env.PARTNERS) return out(req, { error: 'The live service is not set up yet.' }, 503);
   const route = (params.route || []).join('/');

@@ -186,3 +186,38 @@ export async function unlockPin(rec, password) {
   if (!same(d.slice(0, 32), unb64(rec.check))) return null;
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, await aes(d.slice(32), 'decrypt'), unb64(rec.pin)));
 }
+
+// ---------- live Buy X get Y offers for the storefront (free-gift auto-add) ----------
+const BXGY = `query($after:String){discountNodes(first:50,after:$after,query:"status:active AND method:automatic AND type:bxgy"){pageInfo{hasNextPage endCursor}
+  nodes{id discount{__typename ... on DiscountAutomaticBxgy{title context{__typename} usesPerOrderLimit
+    customerBuys{value{__typename ... on DiscountQuantity{quantity} ... on DiscountPurchaseAmount{amount}}
+      items{__typename ... on DiscountProducts{products(first:250){nodes{legacyResourceId}} productVariants(first:250){nodes{legacyResourceId}}} ... on DiscountCollections{collections(first:50){nodes{handle}}}}}
+    customerGets{value{__typename ... on DiscountOnQuantity{quantity{quantity} effect{__typename ... on DiscountPercentage{percentage}}}}
+      items{__typename ... on DiscountProducts{products(first:50){nodes{legacyResourceId}} productVariants(first:100){nodes{legacyResourceId}}} ... on DiscountCollections{collections(first:10){nodes{handle}}}}}}}}}}`;
+const itemSet = it => ({
+  products: (it?.products?.nodes || []).map(n => +n.legacyResourceId),
+  variants: (it?.productVariants?.nodes || []).map(n => +n.legacyResourceId),
+  collections: (it?.collections?.nodes || []).map(n => n.handle),
+});
+export async function bxgyOffers(env) {
+  const { cfg } = await repo();
+  const offers = []; let after = null;
+  do {
+    const d = await gql(env, cfg, BXGY, { after });
+    for (const n of d.discountNodes.nodes) {
+      const x = n.discount;
+      if (x?.__typename !== 'DiscountAutomaticBxgy') continue;
+      if (x.context && x.context.__typename !== 'DiscountBuyerSelectionAll') continue;   // only offers open to everyone
+      const gv = x.customerGets?.value;
+      if (gv?.__typename !== 'DiscountOnQuantity' || gv.effect?.__typename !== 'DiscountPercentage' || Number(gv.effect.percentage) < 1) continue; // only 100% free gifts
+      const bv = x.customerBuys?.value || {};
+      offers.push({
+        id: n.id.split('/').pop(), title: x.title, limit: x.usesPerOrderLimit ? +x.usesPerOrderLimit : 0,
+        buy: { type: bv.__typename === 'DiscountPurchaseAmount' ? 'amount' : 'qty', n: Number(bv.quantity || bv.amount || 1), ...itemSet(x.customerBuys.items) },
+        get: { qty: Number(gv.quantity?.quantity || 1), ...itemSet(x.customerGets.items) },
+      });
+    }
+    after = d.discountNodes.pageInfo.hasNextPage ? d.discountNodes.pageInfo.endCursor : null;
+  } while (after);
+  return offers;
+}
