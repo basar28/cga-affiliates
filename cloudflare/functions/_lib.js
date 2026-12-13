@@ -29,7 +29,7 @@ export async function repo() {
 
 // ---------- Shopify ----------
 async function token(env, cfg) {
-  const cached = await env.PARTNERS.get('t:shopify', 'json');
+  const cached = await env.PARTNERS.get('t:shopify3', 'json');
   if (cached && cached.exp > Date.now() + 60000) return cached.token;
   const r = await fetch(`https://${cfg.shop}/admin/oauth/access_token`, {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -38,7 +38,7 @@ async function token(env, cfg) {
   const j = await r.json().catch(() => ({}));
   if (!j.access_token) throw new Error('shopify token ' + r.status);
   const ttl = Math.max(300, (j.expires_in || 3600) - 300);
-  await env.PARTNERS.put('t:shopify', JSON.stringify({ token: j.access_token, exp: Date.now() + ttl * 1000 }), { expirationTtl: ttl });
+  await env.PARTNERS.put('t:shopify3', JSON.stringify({ token: j.access_token, exp: Date.now() + ttl * 1000 }), { expirationTtl: ttl });
   return j.access_token;
 }
 async function gql(env, cfg, query, variables) {
