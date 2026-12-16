@@ -1,0 +1,64 @@
+/* CGA motion layer styles (pairs with cga-motion.js). Spacing on a 4px grid, type on the site scale. */
+.mvh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* scroll fade-ups removed: content is simply there; motion is kept for things you do */
+.rv-up,.rv-up.in{opacity:1;transform:none}
+.pc.rv-up,.pc.rv-up.in{transition:none}
+
+/* 02 sliding indicators */
+.cols.has-ind{position:relative}
+.cols.has-ind button[aria-pressed="true"]{border-color:transparent}
+.seg-ind{position:absolute;left:0;top:0;border:1.5px solid var(--ink);border-radius:9px;pointer-events:none;opacity:0;transition:transform .32s var(--ease),width .32s var(--ease),opacity .2s}
+.nav-ind{position:absolute;left:0;top:0;height:2px;border-radius:2px;background:currentColor;pointer-events:none;opacity:0;transition:transform .32s var(--ease),width .32s var(--ease),opacity .2s}
+.sb-nav.has-nav-ind a:hover,.sb-nav.has-nav-ind a[aria-current]{text-decoration:none}
+
+/* 06 pointer spotlight on category tiles */
+.mspot{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.2),rgba(255,255,255,0) 70%)}
+.ctile:hover .mspot{opacity:1}
+
+/* 07 icon morphs */
+.burger span,.burger span::before,.burger span::after{transition:transform .3s var(--ease),top .3s var(--ease),background-color .2s}
+.burger[aria-expanded="true"] span{background-color:transparent}
+.burger[aria-expanded="true"] span::before{top:0;transform:rotate(45deg)}
+.burger[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg)}
+.heart svg{transition:fill .2s,stroke .2s}
+.is-done{display:inline-flex;align-items:center;justify-content:center}
+.is-done .ck path{stroke-dasharray:24;stroke-dashoffset:24;animation:ckdraw .32s .04s ease-out forwards}
+@keyframes ckdraw{to{stroke-dashoffset:0}}
+
+/* 08 expanding cart button */
+.fab{width:auto;min-width:58px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:999px}
+.fab-l{max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:max-width .35s var(--ease),margin-left .35s var(--ease),opacity .25s}
+.fab.xl .fab-l{max-width:140px;margin-left:8px;opacity:1}
+
+/* 09 slide direction */
+.ctrack.swap{animation-name:cswapdir}
+@keyframes cswapdir{from{opacity:0;transform:translateX(calc(24px*var(--cdir,1)))}to{opacity:1;transform:none}}
+
+/* 11 drag */
+.is-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;user-select:none}
+.ctrack img,#ctiles img{-webkit-user-drag:none}
+body.dnd-on .fab{transform:scale(1)}
+body.dnd-on [data-open-cart]{outline:2px dashed var(--wm);outline-offset:4px}
+[data-open-cart].dnd-over{outline-style:solid}
+
+/* 13 undo */
+.utoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:121;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:999px;padding:8px 8px 8px 20px;font-size:14px;font-weight:600;transform:translate(-50%,24px);opacity:0;visibility:hidden;transition:transform .32s var(--ease),opacity .2s,visibility 0s .32s}
+.utoast.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .32s var(--ease),opacity .2s}
+.utoast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.utoast button{flex:none;background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+/* audit fixes: no glowing blobs, no blanket transitions, no slanted words */
+.glow{width:62vmin;height:62vmin;bottom:-4%;background:var(--panel,#F57A8D);opacity:.55;transition:background-color 650ms var(--ease)}
+.fz::before{background:none}
+.pdp-stage{background:color-mix(in srgb,var(--pt) 70%,#fff)}
+.tg{transition:border-color .2s,background-color .2s,color .2s}
+h1 em,h2 em,h3 em,h4 em,.crumb i,.bcrumb i{font-style:normal}
+.stars{display:inline-flex;gap:2px;letter-spacing:0}
+.stars .st{width:1em;height:1em;fill:currentColor}
+.stars .st.o{fill:none;stroke:currentColor;stroke-width:1.6}
+
+@media(prefers-reduced-motion:reduce){.seg-ind,.nav-ind,.fab-l,.utoast,.burger span,.burger span::before,.burger span::after{transition:none}.is-done .ck path{animation:none;stroke-dashoffset:0}.ctrack.swap{animation:none}}
+
+/* split banner: flat panels, no soft highlights */
+.sp::before,.sp::after,.sp-art::before{display:none}
